@@ -41,6 +41,17 @@ describe('API/win', function()
     end)
   end)
 
+  describe('get_buf', function()
+    it('works', function()
+      eq(curbuf(), api.nvim_win_get_buf(api.nvim_list_wins()[1]))
+      command('new')
+      eq({
+        api.nvim_list_wins()[1]
+      }, api.nvim_wins_for_buf(curbuf()))
+    end)
+  end)
+
+
   describe('set_buf', function()
     it('works', function()
       command('new')

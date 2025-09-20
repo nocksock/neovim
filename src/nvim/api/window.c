@@ -582,3 +582,35 @@ DictAs(win_text_height_ret) nvim_win_text_height(Window window, Dict(win_text_he
   PUT_C(rv, "end_vcol", INTEGER_OBJ(end_vcol));
   return rv;
 }
+
+/// Gets the the list of windows for a buffer
+///
+/// @param buf Buffer handle, or 0 for current buffer
+/// @param[out] err Error details, if any
+/// @return List of window ids
+ArrayOf(Window) nvim_wins_for_buf(Buffer buf, Arena *arena, Error *err)
+  FUNC_API_SINCE(15)
+{
+  buf_T *buffer = find_buffer_by_handle(buf, err);
+  if (!buffer) {
+    return (Array)ARRAY_DICT_INIT;
+  }
+
+  size_t n = 0;
+
+  FOR_ALL_TAB_WINDOWS(tab, w) {
+    if (w->w_buffer == buffer) {
+      n++;
+    }
+  }
+
+  Array rv = arena_array(arena, n);
+
+  FOR_ALL_TAB_WINDOWS(tab, w) {
+    if (w->w_buffer == buffer) {
+      ADD_C(rv, WINDOW_OBJ(w->handle));
+    }
+  }
+
+  return rv;
+}
